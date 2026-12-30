@@ -1,0 +1,21 @@
+name: Build IPA
+on: [push, workflow_dispatch]
+jobs:
+  ipa:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: |
+          APP=Payload/Fuser.app
+          mkdir -p $APP/web
+          git clone --depth 1 https://github.com/andychase/gbajs2 gbajs2
+          cp -R gbajs2/js gbajs2/resources fusion.html fusion-core.js $APP/web/
+          test -f $APP/web/js/gba.js && test -f $APP/web/resources/biosbin.js
+          xcrun -sdk iphoneos swiftc -O -parse-as-library -target arm64-apple-ios15.0 App.swift -o $APP/Fuser
+          cp Info.plist $APP/
+          zip -qr Fuser.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Fuser-ipa
+          path: Fuser.ipa
